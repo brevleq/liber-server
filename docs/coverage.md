@@ -25,7 +25,7 @@ Raise both after each wave of the plan below.
 ## Baseline — 2026-11-30 (commit 34c4353)
 
 **In scope (after excluding Spring wiring): 11.3% lines (167/1474), 7.9% branches (24/302).**
-Current minimums: 0.11 lines, 0.07 branches.
+Current minimums: 0.41 lines, 0.38 branches (raised after wave 1).
 
 Per package, before the Spring wiring exclusion (10.9% lines over 1682):
 
@@ -69,3 +69,19 @@ Rules:
 | 4    | JHipster code: `UserService`, `UserResource`, `AccountResource`, `MailService`, `UserJWTController`, `AuditResource`, `CustomAuditEventRepository`, `AuditEventConverter`, `AuditEventService`, `DomainUserDetailsService`, `LoggingAspect`, rest of `TokenProvider`/`SecurityUtils`/`JWTConfigurer` | +~400 |                ≥ 95% |
 
 Unit tests do not exercise `@PreAuthorize` rules, so REST coverage does not prove access control.
+
+## Progress
+
+| Wave | Finished   |            Lines |        Branches | Notes                                                |
+|------|------------|-----------------:|----------------:|------------------------------------------------------|
+| 1    | 2026-11-30 | 41.3% (609/1474) | 38.1% (115/302) | 204 tests, 4 `@Disabled` because of bugs (see below) |
+
+Tests disabled because of production bugs (enable them when the bug is fixed):
+
+- `PatientServiceTest$Update.shouldReplaceDocumentValueWhenDtoHasSameTypeWithDifferentValue`:
+  `PatientService.saveDocuments` adds a second document with a null type instead of updating the value.
+- `PatientServiceTest$GetPatientById.shouldReturnDtoWithoutAddressCityIdWhenPatientHasNoAddressCity` and
+  `PatientConverterTest$Convert.shouldReturnNullAddressCityIdWhenPatientHasNoAddressCity`: `PatientConverter.convert`
+  throws `NullPointerException` when the patient has no address city.
+- `ReportServiceTest$Delete.shouldDeleteReportWhenCurrentUserIsAuthor`: `ReportService.delete` compares the current
+  `User` with the `Report`, so nobody can delete a report.

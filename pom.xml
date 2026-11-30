@@ -103,8 +103,8 @@
         <jacoco.itReportFolder>${project.build.directory}/jacoco/integrationTest</jacoco.itReportFolder>
         <jacoco.itReportFile>${jacoco.itReportFolder}/integrationTest.exec</jacoco.itReportFile>
         <!-- Minimum unit test coverage; raised after each wave of the plan in docs/coverage.md (target: 0.95 / 0.85) -->
-        <jacoco.minimum.line>0.11</jacoco.minimum.line>
-        <jacoco.minimum.branch>0.07</jacoco.minimum.branch>
+        <jacoco.minimum.line>0.41</jacoco.minimum.line>
+        <jacoco.minimum.branch>0.38</jacoco.minimum.branch>
         <junit.utReportFolder>${project.testresult.directory}/test</junit.utReportFolder>
         <junit.itReportFolder>${project.testresult.directory}/integrationTest</junit.itReportFolder>
         <!-- jhipster-needle-maven-property -->

@@ -20,6 +20,7 @@
 package org.liber.service;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -122,16 +123,45 @@ class HospitalizationServiceTest {
         }
 
         /**
-         * Given a logged-in user who isn't a social assistant,
+         * Given a logged-in psychologist and an existing patient that isn't hospitalized,
          * when a hospitalization is created,
-         * then an {@link UnauthorizedAlertException} is thrown and nothing is read or saved.
+         * then it is saved, as it is for a social assistant.
          */
         @Test
-        void shouldThrowUnauthorizedAlertExceptionWhenUserIsNotSocialAssistant() {
+        @Disabled("Bug: HospitalizationService only accepts social assistants; psychologists should have the same permissions")
+        void shouldSaveHospitalizationWhenUserIsPsychologist() {
             // given
             SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                 randomString(), randomString(),
                 Collections.singletonList(new SimpleGrantedAuthority(AuthoritiesConstants.PSYCHOLOGIST))));
+            HospitalizationDTO dto = aHospitalizationDTO().build();
+            Patient patient = aPatient().withId(dto.getPatientId()).build();
+            when(patientRepository.findById(dto.getPatientId())).thenReturn(Optional.of(patient));
+            when(hospitalizationRepository.findCurrentByPatientId(patient.getId())).thenReturn(Optional.empty());
+            when(hospitalizationRepository.save(any(Hospitalization.class))).then(returnsFirstArg());
+
+            // when
+            Hospitalization result = sut.create(dto);
+
+            // then
+            assertThat(result)
+                .extracting(Hospitalization::getPatient, Hospitalization::getStartDate, Hospitalization::getEndDate,
+                    Hospitalization::getReleaseReason)
+                .containsExactly(patient, dto.getStartDate(), null, null);
+            verify(hospitalizationRepository).save(result);
+        }
+
+        /**
+         * Given a logged-in user who is neither a social assistant nor a psychologist,
+         * when a hospitalization is created,
+         * then an {@link UnauthorizedAlertException} is thrown and nothing is read or saved.
+         */
+        @Test
+        void shouldThrowUnauthorizedAlertExceptionWhenUserIsNeitherSocialAssistantNorPsychologist() {
+            // given
+            SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                randomString(), randomString(),
+                Collections.singletonList(new SimpleGrantedAuthority(AuthoritiesConstants.PSYCHIATRIST))));
             HospitalizationDTO dto = aHospitalizationDTO().build();
 
             // when / then
@@ -252,12 +282,45 @@ class HospitalizationServiceTest {
         }
 
         /**
-         * Given a logged-in user who isn't a social assistant,
+         * Given a logged-in psychologist, an existing hospitalization and an existing release reason,
+         * when the hospitalization is finished,
+         * then it is saved with the end date and release reason, as it is for a social assistant.
+         */
+        @Test
+        @Disabled("Bug: HospitalizationService only accepts social assistants; psychologists should have the same permissions")
+        void shouldFinishHospitalizationWhenUserIsPsychologist() {
+            // given
+            SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                randomString(), randomString(),
+                Collections.singletonList(new SimpleGrantedAuthority(AuthoritiesConstants.PSYCHOLOGIST))));
+            HospitalizationDTO dto = aHospitalizationDTO().build();
+            ReleaseReason releaseReason = aReleaseReason().withId(dto.getReleaseReasonId()).build();
+            Hospitalization hospitalization = aCurrentHospitalization()
+                .withPatient(aPatient().withId(dto.getPatientId()).build())
+                .withStartDate(dto.getStartDate())
+                .build();
+            when(releaseReasonRepository.findById(dto.getReleaseReasonId())).thenReturn(Optional.of(releaseReason));
+            when(hospitalizationRepository.findById(new HospitalizationPK(dto.getPatientId(), dto.getStartDate())))
+                .thenReturn(Optional.of(hospitalization));
+            when(hospitalizationRepository.save(hospitalization)).thenReturn(hospitalization);
+
+            // when
+            Hospitalization result = sut.finish(dto);
+
+            // then
+            assertThat(result).isSameAs(hospitalization);
+            assertThat(result)
+                .extracting(Hospitalization::getStartDate, Hospitalization::getEndDate, Hospitalization::getReleaseReason)
+                .containsExactly(dto.getStartDate(), dto.getEndDate(), releaseReason);
+        }
+
+        /**
+         * Given a logged-in user who is neither a social assistant nor a psychologist,
          * when a hospitalization is finished,
          * then an {@link UnauthorizedAlertException} is thrown and nothing is read or saved.
          */
         @Test
-        void shouldThrowUnauthorizedAlertExceptionWhenUserIsNotSocialAssistant() {
+        void shouldThrowUnauthorizedAlertExceptionWhenUserIsNeitherSocialAssistantNorPsychologist() {
             // given
             SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                 randomString(), randomString(),

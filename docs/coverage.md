@@ -85,3 +85,23 @@ Tests disabled because of production bugs (enable them when the bug is fixed):
   throws `NullPointerException` when the patient has no address city.
 - `ReportServiceTest$Delete.shouldDeleteReportWhenCurrentUserIsAuthor`: `ReportService.delete` compares the current
   `User` with the `Report`, so nobody can delete a report.
+- `PatientResourceTest$CreatePatient.shouldReturnNewPatientIdInBodyWhenPatientIsValid`: `PatientResource.createPatient`
+  returns the request DTO, so the body has no id.
+- `PatientResourceTest$UpdatePatient.shouldReturnBadRequestWhenPatientHasNoId`: `PatientResource.updatePatient`
+  accepts a patient without id (it should return `400`).
+- `ReportResourceTest$CreateReport.shouldReturnNewReportIdInBodyWhenReportIsValid`: `ReportResource.createReport`
+  returns the request DTO, so the body has no id.
+- `ReportResourceTest$UpdateReport.shouldReturnBadRequestWhenReportHasNoId`: `ReportResource.updateReport` accepts a
+  report without id (it should return `400`).
+- `ReportResourceTest$UpdateReport.shouldReturnForbiddenWhenCurrentUserIsNotAuthor`,
+  `ReportResourceTest$GetAllReports.shouldReturnForbiddenWhenUserHasNoProfessionalRole`,
+  `ReportResourceTest$DeleteReport.shouldReturnForbiddenWhenCurrentUserIsNotAuthor` and
+  `HospitalizationResourceTest$CreateHospitalization.shouldReturnForbiddenWhenUserIsNeitherSocialAssistantNorPsychologist`:
+  `UnauthorizedAlertException`
+  returns `401 Unauthorized`; a logged-in user without permission should get `403 Forbidden`.
+- `HospitalizationServiceTest$Create.shouldSaveHospitalizationWhenUserIsPsychologist` and
+  `HospitalizationServiceTest$Finish.shouldFinishHospitalizationWhenUserIsPsychologist`: `HospitalizationService` only
+  accepts social assistants; psychologists should have the same permissions (as `HospitalizationResource` allows).
+-
+`HospitalizationResourceTest$CreateHospitalization.shouldReturnLocationOfCurrentHospitalizationWhenHospitalizationIsValid`:
+the `Location` header is `/api/hospitalizations/`; it should be `/api/hospitalizations/{patientId}/current`.

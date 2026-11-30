@@ -15,9 +15,19 @@ Reports are written to `target/jacoco/test/` as HTML (`index.html`), XML (`jacoc
 Generated code is excluded: the JPA metamodel (`*_`), MapStruct implementations (`*MapperImpl`),
 openapi-generator stubs (`org.liber.web.api`) and Lombok-generated methods (see `lombok.config`).
 
+Spring wiring and bootstrap are also excluded, because unit tests cannot meaningfully exercise them
+(they are verified when the application context starts): `org.liber.config` (not `org.liber.config.audit`),
+`LiberApp` and `ApplicationWebXml`.
+
+The build fails when coverage drops below `jacoco.minimum.line` / `jacoco.minimum.branch` in `pom.xml`.
+Raise both after each wave of the plan below.
+
 ## Baseline — 2026-11-30 (commit 34c4353)
 
-**Total: 10.9% lines (184/1682), 8.7% branches. 9 of 114 classes have any coverage.**
+**In scope (after excluding Spring wiring): 11.3% lines (167/1474), 7.9% branches (24/302).**
+Current minimums: 0.11 lines, 0.07 branches.
+
+Per package, before the Spring wiring exclusion (10.9% lines over 1682):
 
 | Package                       | Lines covered | Line % | Branch % |
 |-------------------------------|--------------:|-------:|---------:|
@@ -41,3 +51,21 @@ openapi-generator stubs (`org.liber.web.api`) and Lombok-generated methods (see 
 
 All existing unit tests come from the JHipster template (JWT, security utils, user mapper, web config).
 Business services and REST resources (`service`, `web.rest`, `converters`, `utils`) have no unit tests.
+
+## Plan to reach 95% lines / 85% branches
+
+Rules:
+
+- Unit tests only (JUnit 5, Mockito, AssertJ); no Spring context, no database.
+- **No production code changes** to make code easier to test.
+- Every test asserts a result or an interaction; no assertion-less tests to raise the number.
+- After each wave, raise `jacoco.minimum.line` / `jacoco.minimum.branch` to the reached level (rounded down).
+
+| Wave | Scope                                                                                                                                                                                                                                                                                                | Lines | Cumulative (approx.) |
+|------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------:|---------------------:|
+| 1    | Business services (`PatientService`, `ReportService`, `HospitalizationService`, `CityService`, 12 lookup services), converters, `SanitizeUtils`, `QueryUtils`                                                                                                                                        |  +376 |                 ~37% |
+| 2    | Business REST resources (Patient, Report, Hospitalization, City, 12 lookup resources) with standalone MockMvc                                                                                                                                                                                        |  +227 |                 ~52% |
+| 3    | `ExceptionTranslator` and alert exceptions, entities (`equals`/`hashCode`), DTOs/VMs, enums                                                                                                                                                                                                          |  +298 |                 ~73% |
+| 4    | JHipster code: `UserService`, `UserResource`, `AccountResource`, `MailService`, `UserJWTController`, `AuditResource`, `CustomAuditEventRepository`, `AuditEventConverter`, `AuditEventService`, `DomainUserDetailsService`, `LoggingAspect`, rest of `TokenProvider`/`SecurityUtils`/`JWTConfigurer` | +~400 |                ≥ 95% |
+
+Unit tests do not exercise `@PreAuthorize` rules, so REST coverage does not prove access control.

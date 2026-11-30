@@ -102,6 +102,9 @@
         <jacoco.utReportFile>${jacoco.utReportFolder}/test.exec</jacoco.utReportFile>
         <jacoco.itReportFolder>${project.build.directory}/jacoco/integrationTest</jacoco.itReportFolder>
         <jacoco.itReportFile>${jacoco.itReportFolder}/integrationTest.exec</jacoco.itReportFile>
+        <!-- Minimum unit test coverage; raised after each wave of the plan in docs/coverage.md (target: 0.95 / 0.85) -->
+        <jacoco.minimum.line>0.11</jacoco.minimum.line>
+        <jacoco.minimum.branch>0.07</jacoco.minimum.branch>
         <junit.utReportFolder>${project.testresult.directory}/test</junit.utReportFolder>
         <junit.itReportFolder>${project.testresult.directory}/integrationTest</junit.itReportFolder>
         <!-- jhipster-needle-maven-property -->
@@ -558,6 +561,10 @@
                             <exclude>**/*MapperImpl.class</exclude>
                             <!-- openapi-generator stubs -->
                             <exclude>org/liber/web/api/**</exclude>
+                            <!-- Spring wiring and bootstrap: verified by context startup, not by unit tests -->
+                            <exclude>org/liber/config/*.class</exclude>
+                            <exclude>org/liber/LiberApp*.class</exclude>
+                            <exclude>org/liber/ApplicationWebXml*.class</exclude>
                         </excludes>
                     </configuration>
                     <executions>
@@ -581,6 +588,34 @@
                             <configuration>
                                 <dataFile>${jacoco.utReportFile}</dataFile>
                                 <outputDirectory>${jacoco.utReportFolder}</outputDirectory>
+                            </configuration>
+                        </execution>
+                        <!-- Fails the build if unit test coverage drops below the current minimum (see docs/coverage.md) -->
+                        <execution>
+                            <id>check-unit-test-coverage</id>
+                            <phase>test</phase>
+                            <goals>
+                                <goal>check</goal>
+                            </goals>
+                            <configuration>
+                                <dataFile>${jacoco.utReportFile}</dataFile>
+                                <rules>
+                                    <rule>
+                                        <element>BUNDLE</element>
+                                        <limits>
+                                            <limit>
+                                                <counter>LINE</counter>
+                                                <value>COVEREDRATIO</value>
+                                                <minimum>${jacoco.minimum.line}</minimum>
+                                            </limit>
+                                            <limit>
+                                                <counter>BRANCH</counter>
+                                                <value>COVEREDRATIO</value>
+                                                <minimum>${jacoco.minimum.branch}</minimum>
+                                            </limit>
+                                        </limits>
+                                    </rule>
+                                </rules>
                             </configuration>
                         </execution>
                         <execution>

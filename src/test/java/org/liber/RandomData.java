@@ -45,6 +45,17 @@ public final class RandomData {
     }
 
     /**
+     * Returns a random int in a range.
+     *
+     * @param min the smallest possible value, inclusive
+     * @param max the largest possible value, inclusive
+     * @return a random value between {@code min} and {@code max}
+     */
+    public static int randomInt(int min, int max) {
+        return random().nextInt(min, max + 1);
+    }
+
+    /**
      * Returns a random 12-letter lowercase string.
      *
      * @return a random string

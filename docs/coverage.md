@@ -124,3 +124,5 @@ To check later (found while writing tests; not covered by unit tests):
 - `UserResource.getAllUsers` (`GET /api/users`) and `UserResource.getUser` (`GET /api/users/{login}`) have no
   `@PreAuthorize`, so any logged-in user can list all users with their emails and roles. Every other `UserResource`
   endpoint requires `ROLE_ADMIN`. Decide whether this access is intended.
+- `AccountResource.changePassword` (`POST /api/account/change-password`) has no rate limiting or lockout, so the current
+  password of a logged-in session can be guessed without limit. Decide whether attempts should be limited.

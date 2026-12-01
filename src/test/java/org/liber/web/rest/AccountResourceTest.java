@@ -19,23 +19,93 @@
 
 package org.liber.web.rest;
 
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.liber.converters.UserConverter;
+import org.liber.domain.entities.User;
+import org.liber.domain.repository.UserRepository;
+import org.liber.service.InvalidPasswordException;
+import org.liber.service.UserService;
 import org.liber.service.dto.PasswordChangeDTO;
 import org.liber.service.dto.UserDTO;
+import org.liber.service.errors.ErrorConstants;
+import org.liber.service.errors.ExceptionTranslator;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.MediaType;
+import org.springframework.http.converter.StringHttpMessageConverter;
+import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.mock.env.MockEnvironment;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.zalando.problem.ProblemModule;
+import org.zalando.problem.violations.ConstraintViolationProblemModule;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.liber.RandomData.randomInt;
+import static org.liber.RandomData.randomString;
+import static org.liber.domain.entities.UserHelper.aUser;
+import static org.liber.service.dto.UserDTOHelper.aUserDTO;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
  * Unit tests for {@link AccountResource}.
  */
+@ExtendWith(MockitoExtension.class)
 class AccountResourceTest {
+
+    @Mock
+    private UserRepository userRepository;
+    @Mock
+    private UserService userService;
+    @Mock
+    private UserConverter userConverter;
+
+    @InjectMocks
+    private AccountResource sut;
+
+    private ObjectMapper objectMapper;
+    private MockMvc mockMvc;
+
+    /**
+     * Builds a standalone MockMvc for the resource, with the project's exception translator and JSON that supports
+     * {@code java.time} types and problem responses, plus plain text for the login returned by
+     * {@code /api/authenticate}. No Spring context is started.
+     */
+    @BeforeEach
+    void setUpMockMvc() {
+        objectMapper = Jackson2ObjectMapperBuilder.json()
+            .modules(new JavaTimeModule(), new ProblemModule(), new ConstraintViolationProblemModule())
+            .build();
+        mockMvc = MockMvcBuilders.standaloneSetup(sut)
+            .setControllerAdvice(new ExceptionTranslator(new MockEnvironment()))
+            .setMessageConverters(new StringHttpMessageConverter(), new MappingJackson2HttpMessageConverter(objectMapper))
+            .build();
+    }
+
+    /**
+     * Removes the logged-in user set by a test, so it doesn't leak into other tests.
+     */
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
 
     /**
      * Tests for {@link AccountResource#isAuthenticated(HttpServletRequest)}.
@@ -49,8 +119,17 @@ class AccountResourceTest {
          * then {@code 200 OK} is returned with the user's login.
          */
         @Test
-        void shouldReturnLoginWhenUserIsAuthenticated() {
-            fail("Not implemented yet");
+        void shouldReturnLoginWhenUserIsAuthenticated() throws Exception {
+            // given
+            String login = randomString();
+
+            // when / then
+            mockMvc.perform(get("/api/authenticate").with(request -> {
+                    request.setRemoteUser(login);
+                    return request;
+                }))
+                .andExpect(status().isOk())
+                .andExpect(content().string(login));
         }
 
         /**
@@ -59,8 +138,13 @@ class AccountResourceTest {
          * then {@code 200 OK} is returned with an empty body.
          */
         @Test
-        void shouldReturnEmptyBodyWhenUserIsNotAuthenticated() {
-            fail("Not implemented yet");
+        void shouldReturnEmptyBodyWhenUserIsNotAuthenticated() throws Exception {
+            // given an anonymous request
+
+            // when / then
+            mockMvc.perform(get("/api/authenticate"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(""));
         }
     }
 
@@ -76,8 +160,20 @@ class AccountResourceTest {
          * then {@code 200 OK} is returned with the converted user.
          */
         @Test
-        void shouldReturnCurrentUserWhenUserIsLoggedIn() {
-            fail("Not implemented yet");
+        void shouldReturnCurrentUserWhenUserIsLoggedIn() throws Exception {
+            // given
+            User user = aUser().build();
+            UserDTO dto = aUserDTO().withId(user.getId()).withLogin(user.getLogin()).build();
+            when(userService.getUserWithAuthorities()).thenReturn(Optional.of(user));
+            when(userConverter.convert(user)).thenReturn(dto);
+
+            // when
+            String body = mockMvc.perform(get("/api/account"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+            // then
+            assertThat(objectMapper.readValue(body, UserDTO.class)).isEqualTo(dto);
         }
 
         /**
@@ -87,8 +183,14 @@ class AccountResourceTest {
          */
         @Test
         @Disabled("Bug: AccountResource.getAccount returns 500 instead of 401 when there is no current user")
-        void shouldReturnUnauthorizedWhenUserIsNotFound() {
-            fail("Not implemented yet");
+        void shouldReturnUnauthorizedWhenUserIsNotFound() throws Exception {
+            // given
+            when(userService.getUserWithAuthorities()).thenReturn(Optional.empty());
+
+            // when / then
+            mockMvc.perform(get("/api/account"))
+                .andExpect(status().isUnauthorized());
+            verifyNoInteractions(userConverter);
         }
     }
 
@@ -104,8 +206,22 @@ class AccountResourceTest {
          * then the current user's names, email, language and image URL are updated and {@code 200 OK} is returned.
          */
         @Test
-        void shouldUpdateCurrentUserWhenEmailIsNotUsed() {
-            fail("Not implemented yet");
+        void shouldUpdateCurrentUserWhenEmailIsNotUsed() throws Exception {
+            // given
+            User user = aUser().build();
+            SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(user.getLogin(), randomString()));
+            UserDTO dto = aUserDTO().withLogin(user.getLogin()).build();
+            when(userRepository.findOneByEmailIgnoreCase(dto.getEmail())).thenReturn(Optional.empty());
+            when(userRepository.findOneByLogin(user.getLogin())).thenReturn(Optional.of(user));
+
+            // when / then
+            mockMvc.perform(post("/api/account")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(dto)))
+                .andExpect(status().isOk());
+            verify(userService).updateUser(dto.getFirstName(), dto.getLastName(), dto.getEmail(), dto.getLangKey(),
+                dto.getImageUrl());
         }
 
         /**
@@ -114,8 +230,26 @@ class AccountResourceTest {
          * then the current user is updated and {@code 200 OK} is returned.
          */
         @Test
-        void shouldUpdateCurrentUserWhenEmailBelongsToCurrentUser() {
-            fail("Not implemented yet");
+        void shouldUpdateCurrentUserWhenEmailBelongsToCurrentUser() throws Exception {
+            // given
+            User user = aUser().build();
+            SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(user.getLogin(), randomString()));
+            UserDTO dto = aUserDTO().withLogin(user.getLogin()).withEmail(user.getEmail()).build();
+            User sameUserWithOtherCase = aUser().withId(user.getId())
+                .withLogin(user.getLogin().toUpperCase())
+                .withEmail(user.getEmail())
+                .build();
+            when(userRepository.findOneByEmailIgnoreCase(dto.getEmail())).thenReturn(Optional.of(sameUserWithOtherCase));
+            when(userRepository.findOneByLogin(user.getLogin())).thenReturn(Optional.of(user));
+
+            // when / then
+            mockMvc.perform(post("/api/account")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(dto)))
+                .andExpect(status().isOk());
+            verify(userService).updateUser(dto.getFirstName(), dto.getLastName(), dto.getEmail(), dto.getLangKey(),
+                dto.getImageUrl());
         }
 
         /**
@@ -124,8 +258,22 @@ class AccountResourceTest {
          * then {@code 400 Bad Request} is returned with the {@code emailexists} key and nothing is updated.
          */
         @Test
-        void shouldReturnBadRequestWhenEmailBelongsToAnotherUser() {
-            fail("Not implemented yet");
+        void shouldReturnBadRequestWhenEmailBelongsToAnotherUser() throws Exception {
+            // given
+            User user = aUser().build();
+            SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(user.getLogin(), randomString()));
+            UserDTO dto = aUserDTO().withLogin(user.getLogin()).build();
+            when(userRepository.findOneByEmailIgnoreCase(dto.getEmail()))
+                .thenReturn(Optional.of(aUser().withEmail(dto.getEmail()).build()));
+
+            // when / then
+            mockMvc.perform(post("/api/account")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(dto)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("error.emailexists"));
+            verify(userService, never()).updateUser(any(), any(), any(), any(), any());
         }
 
         /**
@@ -135,8 +283,16 @@ class AccountResourceTest {
          */
         @Test
         @Disabled("Bug: AccountResource.saveAccount returns 500 instead of 401 when no user is logged in")
-        void shouldReturnUnauthorizedWhenNoUserIsLoggedIn() {
-            fail("Not implemented yet");
+        void shouldReturnUnauthorizedWhenNoUserIsLoggedIn() throws Exception {
+            // given
+            UserDTO dto = aUserDTO().build();
+
+            // when / then
+            mockMvc.perform(post("/api/account")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(dto)))
+                .andExpect(status().isUnauthorized());
+            verifyNoInteractions(userRepository, userService);
         }
 
         /**
@@ -146,8 +302,21 @@ class AccountResourceTest {
          */
         @Test
         @Disabled("Bug: AccountResource.saveAccount returns 500 instead of 401 when the logged-in user doesn't exist")
-        void shouldReturnUnauthorizedWhenLoggedInUserDoesNotExist() {
-            fail("Not implemented yet");
+        void shouldReturnUnauthorizedWhenLoggedInUserDoesNotExist() throws Exception {
+            // given
+            User user = aUser().build();
+            SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(user.getLogin(), randomString()));
+            UserDTO dto = aUserDTO().withLogin(user.getLogin()).build();
+            when(userRepository.findOneByEmailIgnoreCase(dto.getEmail())).thenReturn(Optional.empty());
+            when(userRepository.findOneByLogin(user.getLogin())).thenReturn(Optional.empty());
+
+            // when / then
+            mockMvc.perform(post("/api/account")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(dto)))
+                .andExpect(status().isUnauthorized());
+            verify(userService, never()).updateUser(any(), any(), any(), any(), any());
         }
 
         /**
@@ -156,8 +325,18 @@ class AccountResourceTest {
          * then {@code 400 Bad Request} is returned with a field error for the email and nothing is updated.
          */
         @Test
-        void shouldReturnBadRequestWhenEmailIsInvalid() {
-            fail("Not implemented yet");
+        void shouldReturnBadRequestWhenEmailIsInvalid() throws Exception {
+            // given
+            UserDTO dto = aUserDTO().withEmail(randomString()).build();
+
+            // when / then
+            mockMvc.perform(post("/api/account")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(dto)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("error.validation"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("email"));
+            verifyNoInteractions(userRepository, userService);
         }
     }
 
@@ -173,8 +352,16 @@ class AccountResourceTest {
          * then the password is changed and {@code 200 OK} is returned.
          */
         @Test
-        void shouldChangePasswordWhenNewPasswordIsValid() {
-            fail("Not implemented yet");
+        void shouldChangePasswordWhenNewPasswordIsValid() throws Exception {
+            // given
+            PasswordChangeDTO passwordChange = new PasswordChangeDTO(randomString(), randomString(randomInt(5, 99)));
+
+            // when / then
+            mockMvc.perform(post("/api/account/change-password")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(passwordChange)))
+                .andExpect(status().isOk());
+            verify(userService).changePassword(passwordChange.getCurrentPassword(), passwordChange.getNewPassword());
         }
 
         /**
@@ -186,8 +373,16 @@ class AccountResourceTest {
          */
         @ParameterizedTest
         @ValueSource(ints = {4, 100})
-        void shouldChangePasswordWhenNewPasswordHasMinimumOrMaximumLength(int length) {
-            fail("Not implemented yet");
+        void shouldChangePasswordWhenNewPasswordHasMinimumOrMaximumLength(int length) throws Exception {
+            // given
+            PasswordChangeDTO passwordChange = new PasswordChangeDTO(randomString(), randomString(length));
+
+            // when / then
+            mockMvc.perform(post("/api/account/change-password")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(passwordChange)))
+                .andExpect(status().isOk());
+            verify(userService).changePassword(passwordChange.getCurrentPassword(), passwordChange.getNewPassword());
         }
 
         /**
@@ -196,8 +391,17 @@ class AccountResourceTest {
          * then {@code 400 Bad Request} is returned and the password isn't changed.
          */
         @Test
-        void shouldReturnBadRequestWhenNewPasswordIsTooShort() {
-            fail("Not implemented yet");
+        void shouldReturnBadRequestWhenNewPasswordIsTooShort() throws Exception {
+            // given
+            PasswordChangeDTO passwordChange = new PasswordChangeDTO(randomString(), randomString(3));
+
+            // when / then
+            mockMvc.perform(post("/api/account/change-password")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(passwordChange)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.type").value(ErrorConstants.INVALID_PASSWORD_TYPE.toString()));
+            verifyNoInteractions(userService);
         }
 
         /**
@@ -206,8 +410,17 @@ class AccountResourceTest {
          * then {@code 400 Bad Request} is returned and the password isn't changed.
          */
         @Test
-        void shouldReturnBadRequestWhenNewPasswordIsTooLong() {
-            fail("Not implemented yet");
+        void shouldReturnBadRequestWhenNewPasswordIsTooLong() throws Exception {
+            // given
+            PasswordChangeDTO passwordChange = new PasswordChangeDTO(randomString(), randomString(101));
+
+            // when / then
+            mockMvc.perform(post("/api/account/change-password")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(passwordChange)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.type").value(ErrorConstants.INVALID_PASSWORD_TYPE.toString()));
+            verifyNoInteractions(userService);
         }
 
         /**
@@ -219,8 +432,17 @@ class AccountResourceTest {
          */
         @ParameterizedTest
         @NullAndEmptySource
-        void shouldReturnBadRequestWhenNewPasswordIsMissing(String newPassword) {
-            fail("Not implemented yet");
+        void shouldReturnBadRequestWhenNewPasswordIsMissing(String newPassword) throws Exception {
+            // given
+            PasswordChangeDTO passwordChange = new PasswordChangeDTO(randomString(), newPassword);
+
+            // when / then
+            mockMvc.perform(post("/api/account/change-password")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(passwordChange)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.type").value(ErrorConstants.INVALID_PASSWORD_TYPE.toString()));
+            verifyNoInteractions(userService);
         }
 
         /**
@@ -229,8 +451,18 @@ class AccountResourceTest {
          * then {@code 400 Bad Request} is returned.
          */
         @Test
-        void shouldReturnBadRequestWhenCurrentPasswordIsWrong() {
-            fail("Not implemented yet");
+        void shouldReturnBadRequestWhenCurrentPasswordIsWrong() throws Exception {
+            // given
+            PasswordChangeDTO passwordChange = new PasswordChangeDTO(randomString(), randomString(10));
+            doThrow(new InvalidPasswordException()).when(userService)
+                .changePassword(passwordChange.getCurrentPassword(), passwordChange.getNewPassword());
+
+            // when / then
+            mockMvc.perform(post("/api/account/change-password")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(passwordChange)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.type").value(ErrorConstants.INVALID_PASSWORD_TYPE.toString()));
         }
     }
 }

@@ -126,3 +126,7 @@ To check later (found while writing tests; not covered by unit tests):
   endpoint requires `ROLE_ADMIN`. Decide whether this access is intended.
 - `AccountResource.changePassword` (`POST /api/account/change-password`) has no rate limiting or lockout, so the current
   password of a logged-in session can be guessed without limit. Decide whether attempts should be limited.
+- `DomainUserDetailsService` throws `UserNotActivatedException("User <login> was not activated")`. Spring's
+  `DaoAuthenticationProvider` only hides `UsernameNotFoundException`, so this message may reach the `401` response of
+  `POST /api/authenticate` and let an attacker tell inactive accounts from unknown ones. Not verified (unit tests don't
+  cover the security filter chain); check it and decide whether both cases should return the same error.

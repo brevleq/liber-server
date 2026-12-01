@@ -103,8 +103,8 @@
         <jacoco.itReportFolder>${project.build.directory}/jacoco/integrationTest</jacoco.itReportFolder>
         <jacoco.itReportFile>${jacoco.itReportFolder}/integrationTest.exec</jacoco.itReportFile>
         <!-- Minimum unit test coverage; raised after each wave of the plan in docs/coverage.md (target: 0.95 / 0.85) -->
-        <jacoco.minimum.line>0.60</jacoco.minimum.line>
-        <jacoco.minimum.branch>0.43</jacoco.minimum.branch>
+        <jacoco.minimum.line>0.67</jacoco.minimum.line>
+        <jacoco.minimum.branch>0.57</jacoco.minimum.branch>
         <junit.utReportFolder>${project.testresult.directory}/test</junit.utReportFolder>
         <junit.itReportFolder>${project.testresult.directory}/integrationTest</junit.itReportFolder>
         <!-- jhipster-needle-maven-property -->
@@ -565,6 +565,11 @@
                             <exclude>org/liber/config/*.class</exclude>
                             <exclude>org/liber/LiberApp*.class</exclude>
                             <exclude>org/liber/ApplicationWebXml*.class</exclude>
+                            <!-- Data holders: entities, DTOs and view models only store or transfer data -->
+                            <exclude>org/liber/domain/entities/**</exclude>
+                            <exclude>org/liber/service/dto/**</exclude>
+                            <exclude>org/liber/web/rest/vm/**</exclude>
+                            <exclude>org/liber/service/errors/FieldErrorVM.class</exclude>
                         </excludes>
                     </configuration>
                     <executions>

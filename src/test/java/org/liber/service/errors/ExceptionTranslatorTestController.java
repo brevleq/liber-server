@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 - 2021 Hudson Orsine Assumpção.
+ * Copyright (c) 2020 - 2026 Hudson Orsine Assumpção.
  *
  * This file is part of Liber Server.
  *
@@ -20,13 +20,16 @@
 package org.liber.service.errors;
 
 import org.springframework.dao.ConcurrencyFailureException;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.ConstraintViolationException;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
+import java.util.Collections;
 
 @RestController
 @RequestMapping("/api/exception-translator-test")
@@ -39,6 +42,46 @@ public class ExceptionTranslatorTestController {
 
     @PostMapping("/method-argument")
     public void methodArgument(@Valid @RequestBody TestDTO testDTO) {
+    }
+
+    @GetMapping("/email-already-used")
+    public void emailAlreadyUsed() {
+        throw new org.liber.service.EmailAlreadyUsedException();
+    }
+
+    @GetMapping("/username-already-used")
+    public void usernameAlreadyUsed() {
+        throw new org.liber.service.UsernameAlreadyUsedException();
+    }
+
+    @GetMapping("/invalid-password")
+    public void invalidPassword() {
+        throw new org.liber.service.InvalidPasswordException();
+    }
+
+    @GetMapping("/bad-request-alert")
+    public void badRequestAlert(@RequestParam String entityName, @RequestParam String errorKey) {
+        throw new BadRequestAlertException("test bad request alert", entityName, errorKey);
+    }
+
+    @GetMapping("/not-found-alert")
+    public void notFoundAlert(@RequestParam String entityName, @RequestParam String errorKey) {
+        throw new NotFoundAlertException("test not found alert", entityName, errorKey);
+    }
+
+    @GetMapping("/constraint-violation")
+    public void constraintViolation() {
+        throw new ConstraintViolationException("test constraint violation", Collections.emptySet());
+    }
+
+    @GetMapping("/data-access")
+    public void dataAccess() {
+        throw new DataAccessResourceFailureException("test data access failure");
+    }
+
+    @GetMapping("/runtime-with-message")
+    public void runtimeWithMessage(@RequestParam String message) {
+        throw new RuntimeException(message);
     }
 
     @GetMapping("/missing-servlet-request-part")

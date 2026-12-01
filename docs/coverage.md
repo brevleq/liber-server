@@ -32,8 +32,7 @@ Raise both after each wave of the plan below.
 ## Baseline — 2026-11-30 (commit 34c4353)
 
 **In scope (after excluding Spring wiring): 11.3% lines (167/1474), 7.9% branches (24/302).**
-Current minimums: 0.67 lines, 0.57 branches (after wave 3 and the data holder exclusion; 1262 lines, 234 branches in
-scope).
+Current minimums: 0.98 lines, 0.96 branches (after wave 4; 1235 lines, 224 branches in scope).
 
 Per package, before the Spring wiring exclusion (10.9% lines over 1682):
 
@@ -80,11 +79,12 @@ Unit tests do not exercise `@PreAuthorize` rules, so REST coverage does not prov
 
 ## Progress
 
-| Wave | Finished   |            Lines |        Branches | Notes                                                                                                                      |
-|------|------------|-----------------:|----------------:|----------------------------------------------------------------------------------------------------------------------------|
-| 1    | 2026-11-30 | 41.3% (609/1474) | 38.1% (115/302) | 204 tests, 4 `@Disabled` because of bugs (see below)                                                                       |
-| 2    | 2026-11-30 | 60.3% (889/1474) | 43.1% (130/302) | 352 tests, 15 `@Disabled` because of bugs (see below)                                                                      |
-| 3    | 2026-12-01 | 67.4% (850/1262) | 57.3% (134/234) | 372 tests, 15 `@Disabled`; entities, DTOs and VMs excluded from the metric (totals changed from 1474 lines / 302 branches) |
+| Wave | Finished   |             Lines |        Branches | Notes                                                                                                                      |
+|------|------------|------------------:|----------------:|----------------------------------------------------------------------------------------------------------------------------|
+| 1    | 2026-11-30 |  41.3% (609/1474) | 38.1% (115/302) | 204 tests, 4 `@Disabled` because of bugs (see below)                                                                       |
+| 2    | 2026-11-30 |  60.3% (889/1474) | 43.1% (130/302) | 352 tests, 15 `@Disabled` because of bugs (see below)                                                                      |
+| 3    | 2026-12-01 |  67.4% (850/1262) | 57.3% (134/234) | 372 tests, 15 `@Disabled`; entities, DTOs and VMs excluded from the metric (totals changed from 1474 lines / 302 branches) |
+| 4    | 2026-12-01 | 98.6% (1218/1235) | 96.9% (217/224) | 522 tests, 23 `@Disabled`; `LoggingAspect` (dev profile only) excluded from the metric                                     |
 
 Tests disabled because of production bugs (enable them when the bug is fixed):
 
@@ -115,6 +115,23 @@ Tests disabled because of production bugs (enable them when the bug is fixed):
 -
 `HospitalizationResourceTest$CreateHospitalization.shouldReturnLocationOfCurrentHospitalizationWhenHospitalizationIsValid`:
 the `Location` header is `/api/hospitalizations/`; it should be `/api/hospitalizations/{patientId}/current`.
+- `UserServiceTest$UpdateUserFromDto.shouldKeepAuthoritiesWhenDtoHasNoAuthorities`: `UserService.updateUser(UserDTO)`
+  throws `NullPointerException` when the DTO has no authorities (it should keep the existing ones).
+- `AccountResourceTest$GetAccount.shouldReturnUnauthorizedWhenUserIsNotFound`,
+  `AccountResourceTest$SaveAccount.shouldReturnUnauthorizedWhenNoUserIsLoggedIn` and
+  `AccountResourceTest$SaveAccount.shouldReturnUnauthorizedWhenLoggedInUserDoesNotExist`: `AccountResource` returns
+  `500 Internal Server Error` instead of `401 Unauthorized` when there is no current user.
+- `MailServiceTest$SendEmailFromTemplate.shouldSendEmailInDefaultLanguageWhenUserHasNoLanguage`:
+  `MailService.sendEmailFromTemplate` throws `NullPointerException` when the user has no language (it should use the
+  default language), so the email is silently lost.
+- `AuditResourceTest$GetByDates.shouldReturnBadRequestWhenFromDateIsAfterToDate`: `AuditResource.getByDates` accepts a
+  from date after the to date (it should return `400`).
+- `AuditEventConverterTest$ConvertDataToStrings.shouldStoreNullWhenValueIsNull`:
+  `AuditEventConverter.convertDataToStrings` stores a `null` value as the text `"null"`.
+- `TokenProviderTest$GetAuthentication.shouldReturnAuthenticationWithoutAuthoritiesWhenTokenHasNoAuthorities`:
+  `TokenProvider.getAuthentication` throws `IllegalArgumentException` for a token of a user without authorities, so such
+  a user can log in but every later request fails.
+
 Bugs found by entity tests that were removed when entities were excluded (no test covers them now):
 
 - `City.equals`/`hashCode` throw `NullPointerException` when the city has no state; `State.equals`/`hashCode` when the

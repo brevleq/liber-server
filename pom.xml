@@ -570,6 +570,8 @@
                             <exclude>org/liber/service/dto/**</exclude>
                             <exclude>org/liber/web/rest/vm/**</exclude>
                             <exclude>org/liber/service/errors/FieldErrorVM.class</exclude>
+                            <!-- Development-only logging aspect (LoggingAspectConfiguration is @Profile("dev")) -->
+                            <exclude>org/liber/aop/logging/**</exclude>
                         </excludes>
                     </configuration>
                     <executions>

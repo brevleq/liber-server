@@ -23,6 +23,9 @@ Data holders are excluded too, because they only store or transfer data: entitie
 (`org.liber.domain.entities`), DTOs (`org.liber.service.dto`) and view models (`org.liber.web.rest.vm`,
 `FieldErrorVM`). They are exercised by the service, converter and resource tests anyway.
 
+`LoggingAspect` (`org.liber.aop.logging`) is excluded as well: it is only created with the `dev` profile and is not used
+in production.
+
 The build fails when coverage drops below `jacoco.minimum.line` / `jacoco.minimum.branch` in `pom.xml`.
 Raise both after each wave of the plan below.
 
@@ -66,12 +69,12 @@ Rules:
 - Every test asserts a result or an interaction; no assertion-less tests to raise the number.
 - After each wave, raise `jacoco.minimum.line` / `jacoco.minimum.branch` to the reached level (rounded down).
 
-| Wave | Scope                                                                                                                                                                                                                                                                                                | Lines | Cumulative (approx.) |
-|------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------:|---------------------:|
-| 1    | Business services (`PatientService`, `ReportService`, `HospitalizationService`, `CityService`, 12 lookup services), converters, `SanitizeUtils`, `QueryUtils`                                                                                                                                        |  +376 |                 ~37% |
-| 2    | Business REST resources (Patient, Report, Hospitalization, City, 12 lookup resources) with standalone MockMvc                                                                                                                                                                                        |  +227 |                 ~52% |
-| 3    | `ExceptionTranslator` and alert exceptions (entities, DTOs and VMs were later excluded)                                                                                                                                                                                                              |  +298 |                 ~73% |
-| 4    | JHipster code: `UserService`, `UserResource`, `AccountResource`, `MailService`, `UserJWTController`, `AuditResource`, `CustomAuditEventRepository`, `AuditEventConverter`, `AuditEventService`, `DomainUserDetailsService`, `LoggingAspect`, rest of `TokenProvider`/`SecurityUtils`/`JWTConfigurer` | +~400 |                ≥ 95% |
+| Wave | Scope                                                                                                                                                                                                                                                                               | Lines | Cumulative (approx.) |
+|------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------:|---------------------:|
+| 1    | Business services (`PatientService`, `ReportService`, `HospitalizationService`, `CityService`, 12 lookup services), converters, `SanitizeUtils`, `QueryUtils`                                                                                                                       |  +376 |                 ~37% |
+| 2    | Business REST resources (Patient, Report, Hospitalization, City, 12 lookup resources) with standalone MockMvc                                                                                                                                                                       |  +227 |                 ~52% |
+| 3    | `ExceptionTranslator` and alert exceptions (entities, DTOs and VMs were later excluded)                                                                                                                                                                                             |  +298 |                 ~73% |
+| 4    | JHipster code: `UserService`, `UserResource`, `AccountResource`, `MailService`, `UserJWTController`, `AuditResource`, `CustomAuditEventRepository`, `AuditEventConverter`, `AuditEventService`, `DomainUserDetailsService`, rest of `TokenProvider`/`SecurityUtils`/`JWTConfigurer` | +~400 |                ≥ 95% |
 
 Unit tests do not exercise `@PreAuthorize` rules, so REST coverage does not prove access control.
 

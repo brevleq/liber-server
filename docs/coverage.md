@@ -118,3 +118,9 @@ Bugs found by entity tests that were removed when entities were excluded (no tes
   state has no country; `Country.hashCode` when the name is null.
 - `PatientDocument.equals`/`hashCode` throw `NullPointerException` when the patient or the document type is missing.
 - `User.toString()` prints the activation key, so it can end up in logs.
+
+To check later (found while writing tests; not covered by unit tests):
+
+- `UserResource.getAllUsers` (`GET /api/users`) and `UserResource.getUser` (`GET /api/users/{login}`) have no
+  `@PreAuthorize`, so any logged-in user can list all users with their emails and roles. Every other `UserResource`
+  endpoint requires `ROLE_ADMIN`. Decide whether this access is intended.

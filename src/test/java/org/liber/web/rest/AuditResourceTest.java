@@ -23,7 +23,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -230,7 +229,6 @@ class AuditResourceTest {
          * then {@code 400 Bad Request} is returned and the service isn't called.
          */
         @Test
-        @Disabled("Bug: AuditResource.getByDates accepts a from date after the to date (it should return 400)")
         void shouldReturnBadRequestWhenFromDateIsAfterToDate() throws Exception {
             // given
             LocalDate toDate = randomPastDate();

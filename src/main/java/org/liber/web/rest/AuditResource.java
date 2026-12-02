@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 - 2021 Hudson Orsine Assumpção.
+ * Copyright (c) 2020 - 2026 Hudson Orsine Assumpção.
  *
  * This file is part of Liber Server.
  *
@@ -19,10 +19,10 @@
 
 package org.liber.web.rest;
 
-import org.liber.service.AuditEventService;
-
 import io.github.jhipster.web.util.PaginationUtil;
 import io.github.jhipster.web.util.ResponseUtil;
+import org.liber.service.AuditEventService;
+import org.liber.service.errors.BadRequestAlertException;
 import org.springframework.boot.actuate.audit.AuditEvent;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -77,6 +77,9 @@ public class AuditResource {
         @RequestParam(value = "toDate") LocalDate toDate,
         Pageable pageable) {
 
+        if (fromDate.isAfter(toDate)) {
+            throw new BadRequestAlertException("The from date must not be after the to date", "audits", "invaliddaterange");
+        }
         Instant from = fromDate.atStartOfDay(ZoneId.systemDefault()).toInstant();
         Instant to = toDate.atStartOfDay(ZoneId.systemDefault()).plusDays(1).toInstant();
 

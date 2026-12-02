@@ -19,7 +19,6 @@
 
 package org.liber.config.audit;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.liber.domain.entities.PersistentAuditEvent;
@@ -259,7 +258,6 @@ class AuditEventConverterTest {
          * then the entry is kept with a {@code null} value.
          */
         @Test
-        @Disabled("Bug: AuditEventConverter.convertDataToStrings stores a null value as the text \"null\"")
         void shouldStoreNullWhenValueIsNull() {
             // given
             String key = randomString();

@@ -115,10 +115,6 @@ Tests disabled because of production bugs (enable them when the bug is fixed):
 -
 `HospitalizationResourceTest$CreateHospitalization.shouldReturnLocationOfCurrentHospitalizationWhenHospitalizationIsValid`:
 the `Location` header is `/api/hospitalizations/`; it should be `/api/hospitalizations/{patientId}/current`.
-- `AuditResourceTest$GetByDates.shouldReturnBadRequestWhenFromDateIsAfterToDate`: `AuditResource.getByDates` accepts a
-  from date after the to date (it should return `400`).
-- `AuditEventConverterTest$ConvertDataToStrings.shouldStoreNullWhenValueIsNull`:
-  `AuditEventConverter.convertDataToStrings` stores a `null` value as the text `"null"`.
 
 Bugs found by entity tests that were removed when entities were excluded (no test covers them now):
 

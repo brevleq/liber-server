@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 - 2021 Hudson Orsine Assumpção.
+ * Copyright (c) 2020 - 2026 Hudson Orsine Assumpção.
  *
  * This file is part of Liber Server.
  *
@@ -67,11 +67,15 @@ public class City implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         City city = (City) o;
-        return Objects.equals(id, city.id) && Objects.equals(name, city.name) && Objects.equals(state.getId(), city.state.getId());
+        return Objects.equals(id, city.id) && Objects.equals(name, city.name) && Objects.equals(stateId(), city.stateId());
     }
 
     @Override
     public int hashCode() {
-        return state.getId().hashCode();
+        return Objects.hashCode(stateId());
+    }
+
+    private Long stateId() {
+        return state == null ? null : state.getId();
     }
 }

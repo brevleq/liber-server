@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 - 2021 Hudson Orsine Assumpção.
+ * Copyright (c) 2020 - 2026 Hudson Orsine Assumpção.
  *
  * This file is part of Liber Server.
  *
@@ -62,12 +62,20 @@ public class PatientDocument implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         PatientDocument that = (PatientDocument) o;
-        return Objects.equals(patient.getId(), that.patient.getId()) && Objects.equals(document.getId(), that.document.getId()) && Objects.equals(value, that.value);
+        return Objects.equals(patientId(), that.patientId()) && Objects.equals(documentId(), that.documentId()) && Objects.equals(value, that.value);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(patient.getId(), document.getId());
+        return Objects.hash(patientId(), documentId());
+    }
+
+    private Long patientId() {
+        return patient == null ? null : patient.getId();
+    }
+
+    private Long documentId() {
+        return document == null ? null : document.getId();
     }
 
 

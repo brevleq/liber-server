@@ -86,42 +86,12 @@ Unit tests do not exercise `@PreAuthorize` rules, so REST coverage does not prov
 | 3    | 2026-12-01 |  67.4% (850/1262) | 57.3% (134/234) | 372 tests, 15 `@Disabled`; entities, DTOs and VMs excluded from the metric (totals changed from 1474 lines / 302 branches) |
 | 4    | 2026-12-01 | 98.6% (1218/1235) | 96.9% (217/224) | 522 tests, 23 `@Disabled`; `LoggingAspect` (dev profile only) excluded from the metric                                     |
 
-Tests disabled because of production bugs (enable them when the bug is fixed):
+Tests disabled because of production bugs: none. The 23 bugs found in waves 1–4 were fixed on 2026-12-02 and their
+tests enabled.
 
-- `PatientServiceTest$Update.shouldReplaceDocumentValueWhenDtoHasSameTypeWithDifferentValue`:
-  `PatientService.saveDocuments` adds a second document with a null type instead of updating the value.
-- `PatientServiceTest$GetPatientById.shouldReturnDtoWithoutAddressCityIdWhenPatientHasNoAddressCity` and
-  `PatientConverterTest$Convert.shouldReturnNullAddressCityIdWhenPatientHasNoAddressCity`: `PatientConverter.convert`
-  throws `NullPointerException` when the patient has no address city.
-- `ReportServiceTest$Delete.shouldDeleteReportWhenCurrentUserIsAuthor`: `ReportService.delete` compares the current
-  `User` with the `Report`, so nobody can delete a report.
-- `PatientResourceTest$CreatePatient.shouldReturnNewPatientIdInBodyWhenPatientIsValid`: `PatientResource.createPatient`
-  returns the request DTO, so the body has no id.
-- `PatientResourceTest$UpdatePatient.shouldReturnBadRequestWhenPatientHasNoId`: `PatientResource.updatePatient`
-  accepts a patient without id (it should return `400`).
-- `ReportResourceTest$CreateReport.shouldReturnNewReportIdInBodyWhenReportIsValid`: `ReportResource.createReport`
-  returns the request DTO, so the body has no id.
-- `ReportResourceTest$UpdateReport.shouldReturnBadRequestWhenReportHasNoId`: `ReportResource.updateReport` accepts a
-  report without id (it should return `400`).
-- `ReportResourceTest$UpdateReport.shouldReturnForbiddenWhenCurrentUserIsNotAuthor`,
-  `ReportResourceTest$GetAllReports.shouldReturnForbiddenWhenUserHasNoProfessionalRole`,
-  `ReportResourceTest$DeleteReport.shouldReturnForbiddenWhenCurrentUserIsNotAuthor` and
-  `HospitalizationResourceTest$CreateHospitalization.shouldReturnForbiddenWhenUserIsNeitherSocialAssistantNorPsychologist`:
-  `UnauthorizedAlertException`
-  returns `401 Unauthorized`; a logged-in user without permission should get `403 Forbidden`.
-- `HospitalizationServiceTest$Create.shouldSaveHospitalizationWhenUserIsPsychologist` and
-  `HospitalizationServiceTest$Finish.shouldFinishHospitalizationWhenUserIsPsychologist`: `HospitalizationService` only
-  accepts social assistants; psychologists should have the same permissions (as `HospitalizationResource` allows).
--
-`HospitalizationResourceTest$CreateHospitalization.shouldReturnLocationOfCurrentHospitalizationWhenHospitalizationIsValid`:
-the `Location` header is `/api/hospitalizations/`; it should be `/api/hospitalizations/{patientId}/current`.
-
-Bugs found by entity tests that were removed when entities were excluded (no test covers them now):
-
-- `City.equals`/`hashCode` throw `NullPointerException` when the city has no state; `State.equals`/`hashCode` when the
-  state has no country; `Country.hashCode` when the name is null.
-- `PatientDocument.equals`/`hashCode` throw `NullPointerException` when the patient or the document type is missing.
-- `User.toString()` prints the activation key, so it can end up in logs.
+Bugs found by entity tests that were removed when entities were excluded: none left. The `equals`/`hashCode`
+`NullPointerException`s in `City`, `State`, `Country` and `PatientDocument`, and the activation key in
+`User.toString()`, were fixed on 2026-12-02 (entities have no unit tests, see above).
 
 To check later (found while writing tests; not covered by unit tests):
 

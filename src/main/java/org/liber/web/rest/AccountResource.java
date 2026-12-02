@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 - 2021 Hudson Orsine Assumpção.
+ * Copyright (c) 2020 - 2026 Hudson Orsine Assumpção.
  *
  * This file is part of Liber Server.
  *
@@ -32,6 +32,7 @@ import org.liber.service.dto.UserDTO;
 import org.liber.service.errors.EmailAlreadyUsedException;
 import org.liber.service.errors.InvalidPasswordException;
 import org.liber.web.rest.vm.ManagedUserVM;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
@@ -47,6 +48,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class AccountResource {
 
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
     private static class AccountResourceException extends RuntimeException {
         private AccountResourceException(String message) {
             super(message);

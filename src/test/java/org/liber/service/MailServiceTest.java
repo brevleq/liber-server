@@ -21,7 +21,6 @@ package org.liber.service;
 
 import io.github.jhipster.config.JHipsterProperties;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -264,7 +263,6 @@ class MailServiceTest {
          * ({@link Constants#DEFAULT_LANGUAGE}).
          */
         @Test
-        @Disabled("Bug: MailService.sendEmailFromTemplate throws NullPointerException when the user has no language")
         void shouldSendEmailInDefaultLanguageWhenUserHasNoLanguage() throws Exception {
             // given
             User user = aUser().withLangKey(null).build();

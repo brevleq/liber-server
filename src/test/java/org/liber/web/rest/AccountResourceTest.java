@@ -21,7 +21,10 @@ package org.liber.web.rest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
@@ -182,7 +185,6 @@ class AccountResourceTest {
          * then {@code 401 Unauthorized} is returned.
          */
         @Test
-        @Disabled("Bug: AccountResource.getAccount returns 500 instead of 401 when there is no current user")
         void shouldReturnUnauthorizedWhenUserIsNotFound() throws Exception {
             // given
             when(userService.getUserWithAuthorities()).thenReturn(Optional.empty());
@@ -282,7 +284,6 @@ class AccountResourceTest {
          * then {@code 401 Unauthorized} is returned and nothing is updated.
          */
         @Test
-        @Disabled("Bug: AccountResource.saveAccount returns 500 instead of 401 when no user is logged in")
         void shouldReturnUnauthorizedWhenNoUserIsLoggedIn() throws Exception {
             // given
             UserDTO dto = aUserDTO().build();
@@ -301,7 +302,6 @@ class AccountResourceTest {
          * then {@code 401 Unauthorized} is returned and nothing is updated.
          */
         @Test
-        @Disabled("Bug: AccountResource.saveAccount returns 500 instead of 401 when the logged-in user doesn't exist")
         void shouldReturnUnauthorizedWhenLoggedInUserDoesNotExist() throws Exception {
             // given
             User user = aUser().build();

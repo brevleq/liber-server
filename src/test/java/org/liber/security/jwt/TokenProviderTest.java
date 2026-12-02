@@ -25,7 +25,6 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.liber.security.AuthoritiesConstants;
@@ -253,7 +252,6 @@ class TokenProviderTest {
          * then it has the user as principal and no authorities.
          */
         @Test
-        @Disabled("Bug: TokenProvider.getAuthentication throws IllegalArgumentException when the token has no authorities")
         void shouldReturnAuthenticationWithoutAuthoritiesWhenTokenHasNoAuthorities() {
             // given
             Authentication authentication = new UsernamePasswordAuthenticationToken(randomString(), randomString(),

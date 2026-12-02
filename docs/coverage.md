@@ -115,22 +115,10 @@ Tests disabled because of production bugs (enable them when the bug is fixed):
 -
 `HospitalizationResourceTest$CreateHospitalization.shouldReturnLocationOfCurrentHospitalizationWhenHospitalizationIsValid`:
 the `Location` header is `/api/hospitalizations/`; it should be `/api/hospitalizations/{patientId}/current`.
-- `UserServiceTest$UpdateUserFromDto.shouldKeepAuthoritiesWhenDtoHasNoAuthorities`: `UserService.updateUser(UserDTO)`
-  throws `NullPointerException` when the DTO has no authorities (it should keep the existing ones).
-- `AccountResourceTest$GetAccount.shouldReturnUnauthorizedWhenUserIsNotFound`,
-  `AccountResourceTest$SaveAccount.shouldReturnUnauthorizedWhenNoUserIsLoggedIn` and
-  `AccountResourceTest$SaveAccount.shouldReturnUnauthorizedWhenLoggedInUserDoesNotExist`: `AccountResource` returns
-  `500 Internal Server Error` instead of `401 Unauthorized` when there is no current user.
-- `MailServiceTest$SendEmailFromTemplate.shouldSendEmailInDefaultLanguageWhenUserHasNoLanguage`:
-  `MailService.sendEmailFromTemplate` throws `NullPointerException` when the user has no language (it should use the
-  default language), so the email is silently lost.
 - `AuditResourceTest$GetByDates.shouldReturnBadRequestWhenFromDateIsAfterToDate`: `AuditResource.getByDates` accepts a
   from date after the to date (it should return `400`).
 - `AuditEventConverterTest$ConvertDataToStrings.shouldStoreNullWhenValueIsNull`:
   `AuditEventConverter.convertDataToStrings` stores a `null` value as the text `"null"`.
-- `TokenProviderTest$GetAuthentication.shouldReturnAuthenticationWithoutAuthoritiesWhenTokenHasNoAuthorities`:
-  `TokenProvider.getAuthentication` throws `IllegalArgumentException` for a token of a user without authorities, so such
-  a user can log in but every later request fails.
 
 Bugs found by entity tests that were removed when entities were excluded (no test covers them now):
 

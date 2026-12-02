@@ -20,7 +20,6 @@
 package org.liber.service;
 
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -307,7 +306,6 @@ class UserServiceTest {
          * then the user keeps its authorities and the updated user is returned.
          */
         @Test
-        @Disabled("Bug: UserService.updateUser(UserDTO) throws NullPointerException when the DTO has no authorities")
         void shouldKeepAuthoritiesWhenDtoHasNoAuthorities() {
             // given
             User user = aUser().build();

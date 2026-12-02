@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 - 2021 Hudson Orsine Assumpção.
+ * Copyright (c) 2020 - 2026 Hudson Orsine Assumpção.
  *
  * This file is part of Liber Server.
  *
@@ -20,6 +20,7 @@
 package org.liber.service;
 
 import io.github.jhipster.config.JHipsterProperties;
+import org.liber.config.Constants;
 import org.liber.domain.entities.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -94,7 +95,8 @@ public class MailService {
             log.debug("Email doesn't exist for user '{}'", user.getLogin());
             return;
         }
-        Locale locale = Locale.forLanguageTag(user.getLangKey());
+        String langKey = user.getLangKey() != null ? user.getLangKey() : Constants.DEFAULT_LANGUAGE;
+        Locale locale = Locale.forLanguageTag(langKey);
         Context context = new Context(locale);
         context.setVariable(USER, user);
         context.setVariable(BASE_URL, jHipsterProperties.getMail().getBaseUrl());

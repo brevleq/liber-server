@@ -22,7 +22,6 @@ package org.liber.web.rest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -129,7 +128,6 @@ class HospitalizationResourceTest {
          * then the {@code Location} header points at the patient's current hospitalization.
          */
         @Test
-        @Disabled("Bug: HospitalizationResource.createHospitalization returns Location /api/hospitalizations/ without the patient")
         void shouldReturnLocationOfCurrentHospitalizationWhenHospitalizationIsValid() throws Exception {
             // given
             HospitalizationDTO dto = aHospitalizationDTO().withEndDate(null).withReleaseReasonId(null)
@@ -189,7 +187,6 @@ class HospitalizationResourceTest {
          * then the response is {@code 403 Forbidden}.
          */
         @Test
-        @Disabled("Bug: UnauthorizedAlertException returns 401 Unauthorized; it should return 403 Forbidden")
         void shouldReturnForbiddenWhenUserIsNeitherSocialAssistantNorPsychologist() throws Exception {
             // given
             HospitalizationDTO dto = aHospitalizationDTO().build();

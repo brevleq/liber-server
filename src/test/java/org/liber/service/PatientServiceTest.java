@@ -19,7 +19,6 @@
 
 package org.liber.service;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -399,7 +398,6 @@ class PatientServiceTest {
          * then the patient ends up with a single document of that type, holding the new value.
          */
         @Test
-        @Disabled("Bug: PatientService.saveDocuments adds a second document with a null type instead of updating the value")
         void shouldReplaceDocumentValueWhenDtoHasSameTypeWithDifferentValue() {
             // given
             Patient existing = aPatient().build();
@@ -507,7 +505,6 @@ class PatientServiceTest {
          * then it is returned as a DTO without an address city id.
          */
         @Test
-        @Disabled("Bug: PatientConverter.convert throws NullPointerException when the patient has no address city")
         void shouldReturnDtoWithoutAddressCityIdWhenPatientHasNoAddressCity() {
             // given
             Patient patient = aPatient().withAddressCity(null).build();

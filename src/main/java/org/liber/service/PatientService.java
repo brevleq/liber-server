@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 - 2021 Hudson Orsine Assumpção.
+ * Copyright (c) 2020 - 2026 Hudson Orsine Assumpção.
  *
  * This file is part of Liber Server.
  *
@@ -103,7 +103,7 @@ public class PatientService {
         }
         entity.getDocuments().removeAll(toRemove);
         for (Map.Entry<Long, String> entry : documents.entrySet()) {
-            PatientDocument patientDocument = entity.getDocuments().stream().filter(d -> d.getDocument().getId().equals(entry.getKey()) && d.getValue().equalsIgnoreCase(entry.getValue())).findFirst().orElse(null);
+            PatientDocument patientDocument = entity.getDocuments().stream().filter(d -> d.getDocument().getId().equals(entry.getKey())).findFirst().orElse(null);
             if (patientDocument == null) {
                 patientDocument = new PatientDocument();
                 patientDocument.setPatient(entity);

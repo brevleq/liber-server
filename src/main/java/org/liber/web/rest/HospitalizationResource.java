@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 - 2022 Hudson Orsine Assumpção.
+ * Copyright (c) 2020 - 2026 Hudson Orsine Assumpção.
  *
  * This file is part of Liber Server.
  *
@@ -69,7 +69,7 @@ public class HospitalizationResource {
     public ResponseEntity<HospitalizationDTO> createHospitalization(@Valid @RequestBody HospitalizationDTO dto) throws URISyntaxException {
         log.debug("REST request to save hospitalization : {}", dto);
         hospitalizationService.create(dto);
-        return ResponseEntity.created(new URI("/api/hospitalizations/"))
+        return ResponseEntity.created(new URI("/api/hospitalizations/" + dto.getPatientId() + "/current"))
             .body(dto);
     }
 
@@ -108,8 +108,9 @@ public class HospitalizationResource {
     }
 
     /**
-     * {@code GET /hospitalizations/:patientId/is-hospitalized} : get the current hospitalization for patient`s id.
+     * {@code GET /hospitalizations/:patientId/current} : get the current hospitalization for patient`s id.
      *
+     * @param patientId the patient`s id.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with current hospitalization or null.
      */
     @GetMapping("/hospitalizations/{patientId}/current")

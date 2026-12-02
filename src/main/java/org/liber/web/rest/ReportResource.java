@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 - 2021 Hudson Orsine Assumpção.
+ * Copyright (c) 2020 - 2026 Hudson Orsine Assumpção.
  *
  * This file is part of Liber Server.
  *
@@ -22,6 +22,7 @@ package org.liber.web.rest;
 import io.github.jhipster.web.util.PaginationUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.liber.converters.ReportConverter;
 import org.liber.domain.entities.Report;
 import org.liber.security.AuthoritiesConstants;
 import org.liber.service.ReportService;
@@ -71,7 +72,7 @@ public class ReportResource {
             throw new BadRequestAlertException("A new report cannot already have an ID", "reportManagement", "idexists");
         Report createdReport = reportService.create(dto);
         return ResponseEntity.created(new URI("/api/reports/" + createdReport.getId()))
-            .body(dto);
+            .body(ReportConverter.convert(createdReport));
     }
 
     /**
@@ -88,6 +89,8 @@ public class ReportResource {
     @PreAuthorize("hasAnyAuthority(\"" + AuthoritiesConstants.DENTIST + "\",\"" + AuthoritiesConstants.PSYCHIATRIST + "\",\"" + AuthoritiesConstants.PSYCHOLOGIST + "\",\"" + AuthoritiesConstants.SOCIAL_ASSISTANT + "\")")
     public ResponseEntity<ReportDTO> updateReport(@Valid @RequestBody ReportDTO dto) throws URISyntaxException {
         log.debug("REST request to update report : {}", dto);
+        if (dto.getId() == null)
+            throw new BadRequestAlertException("A report to update must have an ID", "reportManagement", "idnull");
         reportService.update(dto);
         return ResponseEntity.ok(dto);
     }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 - 2021 Hudson Orsine Assumpção.
+ * Copyright (c) 2020 - 2026 Hudson Orsine Assumpção.
  *
  * This file is part of Liber Server.
  *
@@ -32,14 +32,14 @@ public class PatientConverter {
     public static PatientDTO convert(Patient entity) {
         return PatientDTO.builder()
             .id(entity.getId())
-            .addressCityId(entity.getAddressCity().getId())
+            .addressCityId(entity.getAddressCity() == null ? null : entity.getAddressCity().getId())
             .addressComplement(entity.getAddressComplement())
             .addressNeighborhood(entity.getAddressNeighborhood())
             .addressNumber(entity.getAddressNumber())
             .addressStreet(entity.getAddressStreet())
             .addressZip(entity.getAddressZip())
             .birthDate(entity.getBirthDate())
-            .birthPlaceId(entity.getBirthPlace().getId())
+            .birthPlaceId(entity.getBirthPlace() == null ? null : entity.getBirthPlace().getId())
             .fatherName(entity.getFatherName())
             .maritalStatusId(entity.getMaritalStatus().getId())
             .motherName(entity.getMotherName())

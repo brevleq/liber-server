@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 - 2021 Hudson Orsine Assumpção.
+ * Copyright (c) 2020 - 2026 Hudson Orsine Assumpção.
  *
  * This file is part of Liber Server.
  *
@@ -113,7 +113,7 @@ public class ReportService {
             throw new NotFoundAlertException("No report found with provided ID", "report", "reportNotFound");
         Report entity = found.get();
         User user = findCurrentUser();
-        if (user == null || !user.equals(entity))
+        if (user == null || !user.equals(entity.getAuthor()))
             throw new UnauthorizedAlertException("Unauthorized", "report", "unauthorized");
         reportRepository.delete(entity);
     }

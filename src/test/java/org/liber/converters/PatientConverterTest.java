@@ -19,7 +19,6 @@
 
 package org.liber.converters;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.liber.domain.entities.Patient;
@@ -119,7 +118,6 @@ class PatientConverterTest {
          * then the DTO has no address city id.
          */
         @Test
-        @Disabled("Bug: PatientConverter.convert throws NullPointerException when the patient has no address city")
         void shouldReturnNullAddressCityIdWhenPatientHasNoAddressCity() {
             // given
             Patient patient = aPatient().withAddressCity(null).build();
@@ -129,6 +127,24 @@ class PatientConverterTest {
 
             // then
             assertThat(result.getAddressCityId()).isNull();
+            assertThat(result.getId()).isEqualTo(patient.getId());
+        }
+
+        /**
+         * Given a patient without a birth place,
+         * when it is converted,
+         * then the DTO has no birth place id.
+         */
+        @Test
+        void shouldReturnNullBirthPlaceIdWhenPatientHasNoBirthPlace() {
+            // given
+            Patient patient = aPatient().withBirthPlace(null).build();
+
+            // when
+            PatientDTO result = PatientConverter.convert(patient);
+
+            // then
+            assertThat(result.getBirthPlaceId()).isNull();
             assertThat(result.getId()).isEqualTo(patient.getId());
         }
     }

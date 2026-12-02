@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 - 2021 Hudson Orsine Assumpção.
+ * Copyright (c) 2020 - 2026 Hudson Orsine Assumpção.
  *
  * This file is part of Liber Server.
  *
@@ -22,6 +22,7 @@ package org.liber.web.rest;
 import io.github.jhipster.web.util.PaginationUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.liber.converters.PatientConverter;
 import org.liber.domain.entities.Patient;
 import org.liber.security.AuthoritiesConstants;
 import org.liber.service.PatientService;
@@ -71,7 +72,7 @@ public class PatientResource {
             throw new BadRequestAlertException("A new patient cannot already have an ID", "patientManagement", "idexists");
         Patient createdPatient = patientService.create(dto);
         return ResponseEntity.created(new URI("/api/patients/" + createdPatient.getId()))
-            .body(dto);
+            .body(PatientConverter.convert(createdPatient));
     }
 
     /**
@@ -88,6 +89,8 @@ public class PatientResource {
     @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.SOCIAL_ASSISTANT + "\")")
     public ResponseEntity<PatientDTO> updatePatient(@Valid @RequestBody PatientDTO dto) throws URISyntaxException {
         log.debug("REST request to update patient : {}", dto);
+        if (dto.getId() == null)
+            throw new BadRequestAlertException("A patient to update must have an ID", "patientManagement", "idnull");
         patientService.update(dto);
         return ResponseEntity.ok(dto);
     }

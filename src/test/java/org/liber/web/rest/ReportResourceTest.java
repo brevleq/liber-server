@@ -22,7 +22,6 @@ package org.liber.web.rest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -125,7 +124,6 @@ class ReportResourceTest {
          * then the response body carries the new report's id.
          */
         @Test
-        @Disabled("Bug: ReportResource.createReport returns the request DTO, so the body has no id")
         void shouldReturnNewReportIdInBodyWhenReportIsValid() throws Exception {
             // given
             ReportDTO dto = aReportDTO().withId(null).build();
@@ -234,7 +232,6 @@ class ReportResourceTest {
          * then the response is {@code 400 Bad Request} and nothing is updated.
          */
         @Test
-        @Disabled("Bug: ReportResource.updateReport doesn't reject a report without id")
         void shouldReturnBadRequestWhenReportHasNoId() throws Exception {
             // given
             ReportDTO dto = aReportDTO().withId(null).build();
@@ -273,7 +270,6 @@ class ReportResourceTest {
          * then the response is {@code 403 Forbidden} with key {@code unauthorized}.
          */
         @Test
-        @Disabled("Bug: UnauthorizedAlertException returns 401 Unauthorized; it should return 403 Forbidden")
         void shouldReturnForbiddenWhenCurrentUserIsNotAuthor() throws Exception {
             // given
             ReportDTO dto = aReportDTO().build();
@@ -365,7 +361,6 @@ class ReportResourceTest {
          * then the response is {@code 403 Forbidden}.
          */
         @Test
-        @Disabled("Bug: UnauthorizedAlertException returns 401 Unauthorized; it should return 403 Forbidden")
         void shouldReturnForbiddenWhenUserHasNoProfessionalRole() throws Exception {
             // given
             Long patientId = randomId();
@@ -451,7 +446,6 @@ class ReportResourceTest {
          * then the response is {@code 403 Forbidden}.
          */
         @Test
-        @Disabled("Bug: UnauthorizedAlertException returns 401 Unauthorized; it should return 403 Forbidden")
         void shouldReturnForbiddenWhenCurrentUserIsNotAuthor() throws Exception {
             // given
             Long id = randomId();

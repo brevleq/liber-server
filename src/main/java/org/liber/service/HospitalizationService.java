@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2020 - 2022 Hudson Orsine Assumpção.
+ * Copyright (c) 2020 - 2026 Hudson Orsine Assumpção.
  *
  * This file is part of Liber Server.
  *
@@ -54,7 +54,7 @@ public class HospitalizationService {
 
     @Transactional
     public Hospitalization create(HospitalizationDTO dto) {
-        if (!SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.SOCIAL_ASSISTANT))
+        if (!SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.SOCIAL_ASSISTANT, AuthoritiesConstants.PSYCHOLOGIST))
             throw new UnauthorizedAlertException("Unauthorized", "hospitalization", "unauthorized");
         Patient patient = patientRepository.findById(dto.getPatientId())
             .orElseThrow(() -> new BadRequestAlertException("Patient not found", "hospitalization", "patientNotFound"));
@@ -68,7 +68,7 @@ public class HospitalizationService {
 
     @Transactional
     public Hospitalization finish(HospitalizationDTO dto) {
-        if (!SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.SOCIAL_ASSISTANT))
+        if (!SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.SOCIAL_ASSISTANT, AuthoritiesConstants.PSYCHOLOGIST))
             throw new UnauthorizedAlertException("Unauthorized", "hospitalization", "unauthorized");
         if (dto.getEndDate() == null)
             throw new BadRequestAlertException("You need a end date to finish an hospitalization", "hospitalization", "endDateRequired");

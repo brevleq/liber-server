@@ -20,7 +20,6 @@
 package org.liber.service;
 
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -128,7 +127,6 @@ class HospitalizationServiceTest {
          * then it is saved, as it is for a social assistant.
          */
         @Test
-        @Disabled("Bug: HospitalizationService only accepts social assistants; psychologists should have the same permissions")
         void shouldSaveHospitalizationWhenUserIsPsychologist() {
             // given
             SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
@@ -287,7 +285,6 @@ class HospitalizationServiceTest {
          * then it is saved with the end date and release reason, as it is for a social assistant.
          */
         @Test
-        @Disabled("Bug: HospitalizationService only accepts social assistants; psychologists should have the same permissions")
         void shouldFinishHospitalizationWhenUserIsPsychologist() {
             // given
             SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(

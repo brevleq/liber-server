@@ -20,7 +20,6 @@
 package org.liber.service;
 
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -480,7 +479,6 @@ class ReportServiceTest {
          * then the report is deleted.
          */
         @Test
-        @Disabled("Bug: ReportService.delete compares the current User with the Report, so the author can never delete")
         void shouldDeleteReportWhenCurrentUserIsAuthor() {
             // given
             User author = aUser().build();

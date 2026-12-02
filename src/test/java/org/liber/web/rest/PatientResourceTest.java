@@ -22,7 +22,6 @@ package org.liber.web.rest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -123,7 +122,6 @@ class PatientResourceTest {
          * then the response body carries the new patient's id.
          */
         @Test
-        @Disabled("Bug: PatientResource.createPatient returns the request DTO, so the body has no id")
         void shouldReturnNewPatientIdInBodyWhenPatientIsValid() throws Exception {
             // given
             PatientDTO dto = aPatientDTO().withId(null).build();
@@ -211,7 +209,6 @@ class PatientResourceTest {
          * then the response is {@code 400 Bad Request} and nothing is updated.
          */
         @Test
-        @Disabled("Bug: PatientResource.updatePatient doesn't reject a patient without id")
         void shouldReturnBadRequestWhenPatientHasNoId() throws Exception {
             // given
             PatientDTO dto = aPatientDTO().withId(null).build();
